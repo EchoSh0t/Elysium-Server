@@ -93,11 +93,15 @@ config:
     jav_config_url: https://client.blurite.io/jav_local_241.ws
     varp_count: 15000
     revision: 241
+    game_server_port: 43594
     modulus: YOUR_MODULUS_KEY_HERE
 ```
 
 Find the modulus in the project root `.data/client.key`, copy it exactly, and replace `YOUR_MODULUS_KEY_HERE`. If `.rsprox` does not exist, launching RSProx once will create it.
-Note: RSprox for Private Servers only works currently on Windows and Linux, NOT MacOS!
+
+For a remote host (not `127.0.0.1`), host your own `jav_config.ws` + `world_list.ws` with that IP — Blurite’s default world list is localhost-only. Elysium’s ready-made target is at `https://snailbyte.co.uk/downloads/elysium-proxy-targets.yaml` (import via RSProx **+ → From URL…**).
+
+Note: RSProx for private servers only works currently on Windows and Linux, not macOS.
 
 > [!WARNING]
 > And stay away from client's like Devious, as they have been caught adding Account Stealer into their client.

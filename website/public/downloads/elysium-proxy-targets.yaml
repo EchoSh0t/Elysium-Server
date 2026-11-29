@@ -1,0 +1,8 @@
+config:
+  - id: 1
+    name: Elysium
+    jav_config_url: https://snailbyte.co.uk/client/live/jav_config.ws
+    varp_count: 15000
+    revision: 241
+    game_server_port: 43594
+    modulus: b843035d136d037e71dab9b5f7fef162561ec5ab8f776bb10a7e089d76b752ebb7911d9b8dbfd94834ea700863d1b16ba7fcda99e99fe1d40464d9028e587e81766949e896a148d6328c6c749b63c92e9c982fba468ec69115098cf494e2b2e899babfa1462f88e5ac871ffdfcdc17583918ad3803beaca458fee42ab71172e3

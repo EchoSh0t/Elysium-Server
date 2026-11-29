@@ -47,7 +47,7 @@ class Bob @Inject constructor(private val shops: Shops) : PluginScript() {
 
     private suspend fun Dialogue.requestQuest() {
         chatPlayer(happy, "Give me a quest!")
-        chatNpc(angry, "Get yer own!")
+        chatNpc(angry, "Get yer own! (Elysium update check)")
     }
 
     private suspend fun Dialogue.openShop(npc: Npc) {
