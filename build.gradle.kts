@@ -56,13 +56,11 @@ tasks.register<JavaExec>("install") {
 
     dependsOn(":or-cache:freshCache")
 
+    val exampleConfig = file("game.example.yml")
+    val targetConfig = rootProject.projectDir.resolve("game.yml")
+
     doLast {
-        copy {
-            into(rootProject.projectDir)
-            from("game.example.yml") {
-                rename { "game.yml" }
-            }
-        }
+        exampleConfig.copyTo(targetConfig, overwrite = true)
         logger.lifecycle("Installation process completed.")
     }
 }
