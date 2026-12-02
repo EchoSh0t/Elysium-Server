@@ -389,9 +389,11 @@ Foundation is verified by observable state, not assumption:
 3. `lsof -nP -iTCP:43594 -sTCP:LISTEN` → the server process is listening.
 4. `git log upstream/main..elysium` → exactly the Elysium commits, nothing from upstream.
 5. `git diff upstream/main --stat` → only Elysium-authored paths: `content/elysium/**`,
-   `docs/**`, the realm setup script under `tools/elysium/**`, and the `install` fix in
-   `build.gradle.kts`. Nothing under `api/`, `engine/`, `content/` outside
-   `content/elysium/`, or `server/`.
+   `docs/**`, the realm setup script under `tools/elysium/**`, the config template
+   `game.example.yml`, the Elysium NPC spawn under `.data/raw-cache/map/npcs/`, and the
+   `install` fix in `build.gradle.kts`. Nothing under `api/`, `engine/`, `server/`,
+   `or-cache/`, `build-logic/`, `tools/` outside `tools/elysium/`, or `content/` outside
+   `content/elysium/`.
 6. `psql` against the embedded database → the `realms` row matches §6.3.
 7. `./gradlew :or-cache:checkGamevals -PfailOnMissing` → no unmapped symbols.
 8. `./gradlew test` → green.
