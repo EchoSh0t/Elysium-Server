@@ -1,6 +1,6 @@
 # Game values
 # You want to edit these to fit your game.
-name: "OpenRune"
+name: "Elysium"
 game-port: 43594
 revision: 242
 environment: "LIVE"
