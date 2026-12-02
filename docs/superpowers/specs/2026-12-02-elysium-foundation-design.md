@@ -84,6 +84,7 @@ Runtime services confirmed listening: game port `43594`, central HTTP `8080`, wo
 | Scope of fresh start | Server first; website later, rebuilt from scratch | Keeps the first milestone to something verifiable |
 | Revision | 242 (upstream `main`, unchanged) | Fresh start constrains nothing to 241; upstream's monthly bumps stay pullable |
 | Game identity | Vanilla-live rates, fill content gaps | Makes the roadmap concrete and matches upstream's data-driven model |
+| Rates | 1x XP, live quest gating | The seeded realm ships **150x XP** and bypasses quest requirements — "vanilla-live" is not the upstream default and has to be set deliberately (§6.3) |
 | Repository | New standalone `EchoSh0t/Elysium-Server`, `upstream` remote tracked | Keeps upstream updates pullable and "what's mine" always answerable |
 | Repository visibility | Public | Matches the user's other repos and allows upstream contribution |
 | Content placement | New `content/elysium/` module tree | Zero root-file edits, so upstream merges never conflict with our work |
@@ -161,7 +162,9 @@ Elysium features.
 
 ---
 
-## 6. Branding and configuration
+## 6. Branding, rates and configuration
+
+### 6.1 Server identity
 
 | Setting | Where | Value |
 |---|---|---|
@@ -169,11 +172,69 @@ Elysium features.
 | Game port | `game.yml` → `game-port` | `43594` |
 | Revision | `game.yml` → `revision` | `242` |
 | World id | `game.yml` → `world` | `255` |
-| Login message | Central DB, `realm.login_message` | Set via the central HTTP API on `:8080` |
 
-The login message is **not** a repo file. `RealmConfigLoader` reads it from the central
-server's PostgreSQL database, so it is changed through the central API rather than by
-editing source. `game.yml` is local state and is not committed.
+`game.yml` is local state and is not committed.
+
+### 6.2 Realm configuration lives in the database
+
+The realm row is **not** a repo file. `RealmConfigLoader` reads it from the central
+server's PostgreSQL database, and the central server ships as an external artifact
+(`dev.or2:openrune-central:2.0.2`) whose Flyway migrations seed the row. The seeded
+realm was observed live:
+
+```
+realm_id                   | 255
+name                       | development
+login_message              | Welcome to OpenRune.
+dev_mode                   | 1
+require_registration       | 0
+auto_assign_display_names  | 1
+player_xp_rate_in_hundreds | 15000
+global_xp_rate_in_hundreds | 100
+```
+
+The embedded database is reachable with `psql -h localhost -p 59282 -U postgres -d postgres`
+while the server runs (port and credentials come from the central config).
+
+Branding is applied with a single update:
+
+```sql
+UPDATE realms
+SET name = 'Elysium',
+    login_message = 'Welcome to Elysium.'
+WHERE realm_id = 255;
+```
+
+**This must be reproducible.** The database lives under `.data/postgres`, which is local
+state, so a fresh clone would come back with "Welcome to OpenRune." unless Elysium
+ships an idempotent setup script that applies its realm settings after `install`. That
+script is part of Milestone 1.
+
+### 6.3 Rates audit — the server is not vanilla-live out of the box
+
+`baseXpRate` is "the base xp rate assigned to new players during registration", and
+effective XP is `baseXpRate × globalXpRate`. The seeded realm sets
+`player_xp_rate_in_hundreds = 15000`, i.e. **150x XP** — a rate-multiplied server, not
+the vanilla-live target Elysium was chosen for.
+
+Live rates therefore require changing the realm row and `game.yml`:
+
+| Setting | Current | Elysium target | Where |
+|---|---|---|---|
+| Base XP rate | `15000` (150x) | `100` (1x) | `realms.player_xp_rate_in_hundreds` |
+| Global XP rate | `100` (1x) | `100` (1x) | unchanged |
+| Quest requirements | `assume-completed` | `respect-progress` | `game.yml` → `gameplay.quest-requirements.mode` |
+| Level-up popups | `false` | `true` | `game.yml` → `gameplay.level-up-popups` |
+| Drop rate multiplier | `1.0` | `1.0` | unchanged |
+| Farming growth | `1` | `1` | unchanged |
+| Run energy drain | `1` | `1` | unchanged |
+
+The realm row's XP rate only applies to players registered **after** the change, so this
+runs before any account is created.
+
+`gameplay.bots-enabled` and `require_registration` are left as upstream ships them;
+both are operator conveniences rather than rate settings, and `require_registration` is
+already `0` in the seeded realm.
 
 ---
 
@@ -228,8 +289,8 @@ tasks.register<JavaExec>("install") {
 }
 ```
 
-`copyTo` throws if the source is missing, which is the behaviour we want — a failed
-bootstrap should not leave a half-written `game.yml` behind.
+`copyTo` throws if the source is missing, so a failed bootstrap fails loudly instead of
+silently producing an empty `game.yml`.
 
 ### Acceptance
 
@@ -280,11 +341,13 @@ efficient content work. It belongs in the client milestone, not the foundation.
 |---|---|---|
 | 1.1 | Create `EchoSh0t/Elysium-Server` (public) and wire `origin` + `upstream` | `git remote -v` shows both; `git ls-remote` succeeds |
 | 1.2 | Establish `main` (mirror) and `elysium` (work) branches | `main` has zero local commits; `elysium` diverges only by Elysium commits |
-| 1.3 | Rebrand: `game.yml` → `name: "Elysium"`; set the realm login message | Server logs `Elysium`; login screen shows the new message |
-| 1.4 | Fix the `install` config-cache defect | `./gradlew install` exits 0 with the config cache enabled |
-| 1.5 | Scaffold `content/elysium/` with one working example feature | The example loads and is visible in-game, with no root-file edits |
-| 1.6 | Write developer setup docs | A new contributor can clone → install → run → connect from the docs alone |
-| 1.7 | Push `main` and `elysium` to `origin` | Both branches exist on GitHub |
+| 1.3 | Rebrand the server: `game.yml` → `name: "Elysium"` | Server logs `Elysium` |
+| 1.4 | Ship an **idempotent** realm setup script (realm name, login message, 1x XP rate) and run it | `realms` row reads `Elysium` / "Welcome to Elysium." / `player_xp_rate_in_hundreds = 100`; running the script twice changes nothing |
+| 1.5 | Audit the rest of `game.yml` against live rates | `game.yml` matches the table in §6.3 (quest requirements `respect-progress`, level-up popups `true`) |
+| 1.6 | Fix the `install` config-cache defect | `./gradlew install` exits 0 with the config cache enabled |
+| 1.7 | Scaffold `content/elysium/` with one small self-contained example feature — a single NPC with dialogue | The feature loads and is visible in-game, added with no edits to root files |
+| 1.8 | Write developer setup docs | A new contributor can clone → install → run → connect from the docs alone |
+| 1.9 | Push `main` and `elysium` to `origin` | Both branches exist on GitHub |
 
 ### Milestone 2 — Client connection
 
@@ -325,7 +388,10 @@ Foundation is verified by observable state, not assumption:
 2. `./gradlew run` → `Server ready in ...`, `Revision: 242`, `Bound to ports: 43594`.
 3. `lsof -nP -iTCP:43594 -sTCP:LISTEN` → the server process is listening.
 4. `git log upstream/main..elysium` → exactly the Elysium commits, nothing from upstream.
-5. `git diff upstream/main --stat` → only files under `content/elysium/`, `game.yml`
-   (local, uncommitted) and the `install` fix in `build.gradle.kts`.
-6. `./gradlew :or-cache:checkGamevals -PfailOnMissing` → no unmapped symbols.
-7. `./gradlew test` → green.
+5. `git diff upstream/main --stat` → only Elysium-authored paths: `content/elysium/**`,
+   `docs/**`, the realm setup script under `tools/elysium/**`, and the `install` fix in
+   `build.gradle.kts`. Nothing under `api/`, `engine/`, `content/` outside
+   `content/elysium/`, or `server/`.
+6. `psql` against the embedded database → the `realms` row matches §6.3.
+7. `./gradlew :or-cache:checkGamevals -PfailOnMissing` → no unmapped symbols.
+8. `./gradlew test` → green.
