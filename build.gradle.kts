@@ -65,6 +65,15 @@ tasks.register<JavaExec>("install") {
     }
 }
 
+tasks.register<Exec>("elysiumRealm") {
+    group = "elysium"
+    description =
+        "Applies Elysium's realm configuration (name, login message, XP rates) to the embedded database."
+
+    workingDir = rootProject.projectDir
+    commandLine("bash", "tools/elysium/apply-realm-config.sh")
+}
+
 tasks.register<JavaExec>("cleanInstall") {
     group = "installation"
     description = "Cleans up any partial or corrupted artifacts from previous RS Mod installations."
