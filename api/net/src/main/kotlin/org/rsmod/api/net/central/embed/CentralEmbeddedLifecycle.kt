@@ -64,6 +64,11 @@ constructor(
                 worldLinkSoBacklog = 512,
                 loginTimingLogs = serverConfig.loginTimingLogs,
                 socialPmTraceLogs = serverConfig.socialPmTraceLogs,
+                javConfigRevision = c.javConfig.revision,
+                javConfigRemoteUrlTemplate = c.javConfig.remoteUrlTemplate,
+                javConfigProps = c.javConfig.props,
+                javConfigRefreshMinutes = c.javConfig.refreshMinutes,
+                javConfigHttpTimeoutSeconds = c.javConfig.httpTimeoutSeconds,
             )
 
         val runtime = buildRuntime()

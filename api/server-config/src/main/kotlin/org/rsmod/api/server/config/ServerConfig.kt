@@ -11,13 +11,30 @@ public data class OpenRuneCentralGameConfig(
     @JsonProperty("link-port") val linkPort: Int = 9091,
     @JsonProperty("world-key") val worldKey: String = "",
     val postgres: CentralPostgresYaml? = null,
+    @JsonProperty("jav-config") val javConfig: JavConfigYaml = JavConfigYaml(),
 ) {
     // `ServerConfig` is logged at startup; never print the world-link secret.
     override fun toString(): String =
         "OpenRuneCentralGameConfig(sameInstance=$sameInstance, httpPort=$httpPort, " +
             "host=$host, linkPort=$linkPort, worldKey=${redactSecret(worldKey)}, " +
-            "postgres=$postgres)"
+            "javConfig=$javConfig, postgres=$postgres)"
 }
+
+/**
+ * Settings for the `jav_config.ws` that OpenRune Central serves to clients.
+ *
+ * The body is fetched from [remoteUrlTemplate] (formatted with [revision]) and then
+ * [props] is merged over it, so a private server only states the fields that differ
+ * from the upstream template.
+ */
+public data class JavConfigYaml(
+    val revision: Int = 238,
+    @JsonProperty("remote-url-template") val remoteUrlTemplate: String =
+        "https://client.blurite.io/jav_local_%d.ws",
+    val props: Map<String, String> = emptyMap(),
+    @JsonProperty("refresh-minutes") val refreshMinutes: Int = 15,
+    @JsonProperty("http-timeout-seconds") val httpTimeoutSeconds: Int = 20,
+)
 
 public data class CentralPostgresYaml(
     @JsonProperty("jdbc-url") val jdbcUrl: String = "",
