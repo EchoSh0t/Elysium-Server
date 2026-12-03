@@ -68,7 +68,10 @@ mkdir -p "${OUT}"
 
 fetch client "${VERSION}"
 fetch injected-client "${VERSION}"
-fetch runelite-api "${VERSION}" runtime
+# The full API jar, not the "runtime" classifier: the runtime one strips the
+# net.runelite.api.gameval package, and RuneLite's built-in developer tools
+# (enabled by --developer-mode) fail to start without it.
+fetch runelite-api "${VERSION}"
 
 if [[ "${SKIP_PATCH}" -eq 1 ]]; then
     echo "Skipping RSA patch."
