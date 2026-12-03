@@ -773,7 +773,7 @@ Co-Authored-By: MiniMax Code <noreply@minimax.io>"
 - Consumes: everything verified in Tasks 1–6.
 - Produces: a document that takes a new contributor from a fresh clone to a running server.
 
-- [ ] **Step 1: Write the guide**
+- [x] **Step 1: Write the guide**
 
 Create `docs/development.md`:
 
@@ -941,7 +941,7 @@ See `AGENTS.md` at the repository root for the upstream development guide —
 conventions, gamevals, interface rules and code style all still apply.
 ````
 
-- [ ] **Step 2: Verify every command in the guide actually works**
+- [x] **Step 2: Verify every command in the guide actually works**
 
 Run each command in `docs/development.md` that can be run without a client:
 
@@ -956,7 +956,7 @@ git log --oneline upstream/main..elysium
 Expected: every command exits 0. If the `psql` snippet fails, the `psql` binary
 is not on PATH — fix the documented `export PATH` line rather than the command.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/development.md
