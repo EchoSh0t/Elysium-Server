@@ -979,7 +979,7 @@ Co-Authored-By: MiniMax Code <noreply@minimax.io>"
 This is the spec's §11 verification list, run end to end. Every check must
 pass before the milestone is considered done.
 
-- [ ] **Step 1: Verify the branch model**
+- [x] **Step 1: Verify the branch model**
 
 ```bash
 git remote -v
@@ -991,7 +991,7 @@ git status --short
 Expected: `origin` = EchoSh0t, `upstream` = OpenRune; `origin/main..main` is
 empty; `elysium` has only Elysium commits; the working tree is clean.
 
-- [ ] **Step 2: Verify the diff is confined to Elysium paths**
+- [x] **Step 2: Verify the diff is confined to Elysium paths**
 
 ```bash
 git diff --name-only upstream/main | sort
@@ -1010,10 +1010,20 @@ content/elysium/guide/...
 .data/raw-cache/map/npcs/elysium.toml
 ```
 
-Nothing under `api/`, `engine/`, `server/`, `tools/`, `or-cache/`, `build-logic/`,
-or `content/` outside `content/elysium/`.
+Plus the two upstream bug fixes recorded in Step 10:
 
-- [ ] **Step 3: Verify `install` works with the configuration cache enabled**
+```
+content/quest/pack/src/main/resources/gamevals.toml
+content/quest/pack/src/main/resources/shieldofarrav/gamevals.toml
+content/skills/crafting/src/test/kotlin/.../FletchingKnifeEquipTest.kt
+```
+
+Nothing under `api/`, `engine/`, `server/`, `tools/`, `or-cache/`, `build-logic/`,
+or `content/` outside `content/elysium/` — apart from the two upstream fixes
+above, which the design spec (§5) explicitly allows as "a local patch that is
+clearly separated from new Elysium features".
+
+- [x] **Step 3: Verify `install` works with the configuration cache enabled**
 
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
@@ -1023,7 +1033,7 @@ echo "EXIT=${PIPESTATUS[0]}"
 
 Expected: `BUILD SUCCESSFUL`, `EXIT=0`, no "cannot serialize" message.
 
-- [ ] **Step 4: Verify the server boots**
+- [x] **Step 4: Verify the server boots**
 
 ```bash
 timeout 240 ./gradlew run --console=plain 2>&1 | grep -E "Server ready in|Revision:|Bound to ports|Loaded [0-9]+ scripts" | head -5
@@ -1031,7 +1041,7 @@ timeout 240 ./gradlew run --console=plain 2>&1 | grep -E "Server ready in|Revisi
 
 Expected: `Server ready in ...`, `Revision: 242`, `Bound to ports: 43594`.
 
-- [ ] **Step 5: Verify the realm row**
+- [x] **Step 5: Verify the realm row**
 
 ```bash
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
@@ -1042,7 +1052,7 @@ PGPASSWORD=postgres psql -h localhost -p "${PORT}" -U postgres -d postgres -x -c
 
 Expected: `Elysium`, `Welcome to Elysium.`, `100`, `100`.
 
-- [ ] **Step 6: Verify the rates config**
+- [x] **Step 6: Verify the rates config**
 
 ```bash
 grep -n "mode:" game.yml game.example.yml
@@ -1051,7 +1061,7 @@ grep -n "level-up-popups" game.yml game.example.yml
 
 Expected in all four matches: `mode: "respect-progress"`, `level-up-popups: true`.
 
-- [ ] **Step 7: Verify gamevals and the test suite**
+- [x] **Step 7: Verify gamevals and the test suite**
 
 ```bash
 ./gradlew :or-cache:checkGamevals -PfailOnMissing --console=plain 2>&1 | tail -5
@@ -1060,7 +1070,7 @@ Expected in all four matches: `mode: "respect-progress"`, `level-up-popups: true
 
 Expected: both succeed.
 
-- [ ] **Step 8: Verify the server is listening**
+- [x] **Step 8: Verify the server is listening**
 
 ```bash
 lsof -nP -iTCP:43594 -sTCP:LISTEN
@@ -1069,7 +1079,7 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
 
 Expected: the server's Java process is listening on both.
 
-- [ ] **Step 9: Push everything**
+- [x] **Step 9: Push everything**
 
 ```bash
 git push origin elysium main
@@ -1078,13 +1088,39 @@ git ls-remote --heads origin
 
 Expected: both `refs/heads/main` and `refs/heads/elysium` present on the remote.
 
-- [ ] **Step 10: Record any discrepancy**
+- [x] **Step 10: Record any discrepancy**
 
 If any check failed, fix it, re-run the failed check, and commit the fix
 separately. Do not amend commits that are already pushed.
 
 If every check passed, there is nothing to commit — finish by reporting the
 verification output.
+
+> **Two upstream failures found and fixed.** Step 7 surfaced two failures that
+> exist on `upstream/main` independently of Elysium:
+>
+> 1. **`GameValProviderClasspathTest`** — *upstream's own nightly CI has been red
+>    on this since the Shield of Arrav quest landed (upstream commit `37151296b`);
+>    the last five nightly runs all failed the same way.* The quest declared its
+>    gameval symbols in `content/quest/pack/src/main/resources/shieldofarrav/gamevals.toml`,
+>    one directory below where the project puts them. The test requires every
+>    `gamevals.toml` to sit at `src/main/resources/gamevals.toml` so it is packaged
+>    at the jar root, where `getResources("gamevals.toml")` can find it.
+>    Fixed by moving the six assignments into the pack's canonical
+>    `gamevals.toml`, matching the Dave pack, which already declares
+>    `[gamevals.npc]` that way. Values unchanged; the merged `npc.rscm` and
+>    `loc.rscm` are identical.
+>
+> 2. **`FletchingKnifeEquipTest`** — all five tests failed with
+>    `No implementation for Set<HeldEquipValidateHook> was bound`. The test builds
+>    a partial Guice injector for `HeldInteractions` and binds the
+>    `PlayerGroundItemDropHook` set, but not the `HeldEquipValidateHook` set that
+>    `HeldEquipOp` consumes. The Moons of Peril added that multibinding without
+>    updating this test. Fixed by binding the set the same way.
+>
+> Both fixes are upstream defects, not Elysium features, so they are committed
+> separately with `fix(...)` messages and are candidates for upstream pull
+> requests — as the Task 2 `install` fix already is.
 
 ---
 
