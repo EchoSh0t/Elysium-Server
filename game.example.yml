@@ -84,6 +84,9 @@ central:
       # client.gx.Z selects the login stage: false routes to the "play via the
       # Jagex Launcher" migration screen instead of the login form.
       "param=30": "true"
+      # The client launcher reads the server's RSA public modulus from here.
+      # publish-client-key.sh fills this in after the keys are generated.
+      "elysium_modulus": ""
   postgres:
     pool-size: 10
 

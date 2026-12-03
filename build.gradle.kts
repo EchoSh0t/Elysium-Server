@@ -63,6 +63,8 @@ tasks.register<JavaExec>("install") {
         exampleConfig.copyTo(targetConfig, overwrite = true)
         logger.lifecycle("Installation process completed.")
     }
+
+    finalizedBy("elysiumPublishClientKey")
 }
 
 tasks.register<Exec>("elysiumRealm") {
@@ -72,6 +74,15 @@ tasks.register<Exec>("elysiumRealm") {
 
     workingDir = rootProject.projectDir
     commandLine("bash", "tools/elysium/apply-realm-config.sh")
+}
+
+tasks.register<Exec>("elysiumPublishClientKey") {
+    group = "elysium"
+    description =
+        "Publishes the server's RSA public modulus in the client jav_config."
+
+    workingDir = rootProject.projectDir
+    commandLine("bash", "tools/elysium/publish-client-key.sh")
 }
 
 tasks.register<JavaExec>("cleanInstall") {
