@@ -315,21 +315,27 @@ The guide is `npc.clerk` spawned at `0_50_50_33_35` = world (3233, 3235). `walk_
 - Consumes: the patch script's logic, the jav_config generation, and a RuneLite launcher.
 - Produces: an installable client that connects to a public Elysium server.
 
-- [ ] **Step 1: Decide the repository shape**
+- [x] **Step 1: Decide the repository shape**
 
 The launcher is its own project (foundation spec §9: *"The launcher is a separate project from the website"*). It must not live in the server repo — `git diff upstream/main` has to stay legible.
 
-- [ ] **Step 2: Base it on OpenRune's launcher fork**
+- [x] **Step 2: Base it on OpenRune's launcher fork**
 
 `OpenRune/Launcher` is a RuneLite-launcher fork that already ships `build-osx-aarch64.sh` and accepts `runelite-jav://host:port/jav_config.ws`. Forking it gives the macOS build for free.
 
-- [ ] **Step 3: Add the patch step to the build**
+- [x] **Step 3: Add the patch step to the build**
 
 The launcher applies the RSA patch to the client jar it downloads, using the same scan-for-the-constant approach, and serves the generated jav_config.
 
-- [ ] **Step 4: Defer the signing and distribution work**
+Two host policies have to go as well, or a server on its own domain never starts: the game's codebase host guard (`ud.ahv(int)`, reached from `client.init()`, `client.aco()` and `client.acn()`) and RuneLite's jav_config host policy (`ClientLoader.downloadConfig()`). The launcher finds the game guard by the `invalidhost` constant rather than by name, and neutralises each call by replacing it with a sequence of the same stack effect that always yields "the host is allowed".
 
-Not needed for development. Relevant only when Elysium ships a public client.
+The launcher's own reasoning is in `EchoSh0t/Elysium-Client`'s `docs/design.md`.
+
+- [x] **Step 4: Package and distribute**
+
+The launcher is packaged with packr for macOS, Windows and Linux, and GitHub Actions builds all three. The macOS app was built and run locally; the Windows and Linux builds are produced by the CI runners.
+
+Signing and notarisation are still to do — the macOS build is unsigned and the Windows installer is unsigned.
 
 ---
 
