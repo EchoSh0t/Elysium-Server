@@ -124,21 +124,30 @@ What revision 242 actually reads from the config, established by disassembling t
 
 - [ ] **Step 2: Decide where the gamepack comes from**
 
-The client downloads `initial_jar` from `codebase`. Two options:
+`codebase` does double duty: the client takes the **game host** from its host and downloads the gamepack from the same URL. Jagex's codebase is therefore not an option — pointing `codebase` at Jagex points the game at Jagex's live server on port 43594.
 
-- **(a) Keep Jagex's codebase.** Point `codebase` at Jagex's real gamepack host so the client downloads the genuine revision-242 gamepack. The gamepack is identical for live and a private server — only the address and the key differ.
-- **(b) Serve our own.** Point `codebase` at the server's own cache via the JS5 tooling (`dev.or2:filesystem` / OpenRune-FileStore's `js5server`).
+The gamepack has to be served from our own loopback origin, and that origin must be the one `codebase` names. Open question: which component serves the JS5 gamepack files — the packed `main_file_cache.idx5`/`main_file_cache.dat2` that `:or-cache:buildCache` produces — and on which port. Neither `dev.or2:filesystem` nor `dev.or2:filestore` ships an HTTP server.
 
-Start with (a); it removes a moving part. Fall back to (b) only if the client will not accept Jagex's gamepack.
+- [ ] **Step 3: Configure the server's own client config**
 
-- [ ] **Step 3: Write the config server**
+No new config server is needed. The embedded OpenRune-Central already serves the client-facing endpoints:
 
-A small HTTP server on `127.0.0.1` serving `jav_config.ws` and the world list. It must not bind anything but loopback.
+| Route | Purpose |
+|---|---|
+| `/jav_config.ws` | the client config |
+| `/worldslist.ws` | the world list |
+| `/worlds.js` | the same world list as JSON |
+| `/health` | health check |
+
+They come from `CentralHttpRoutes`, and the body is built by `JavConfigCache` from `JavConfigSettings` — `revision`, `configProps`, `remoteUrlTemplate`, `refreshMinutes`, `httpTimeoutSeconds` — in the central config's `javConfig` section. Point `configProps` at the Elysium revision, host and gamepack, and make sure `codebase` names the origin that serves the gamepack.
+
+The HTTP port must stay on loopback.
 
 - [ ] **Step 4: Verify the config is fetchable**
 
 ```bash
-curl -s http://127.0.0.1:<port>/jav_config.ws | grep -E "^param=9|^param=25|^initial_jar"
+curl -s http://127.0.0.1:8080/jav_config.ws | grep -E "^param=25|^initial_jar|^codebase"
+curl -s http://127.0.0.1:8080/worldslist.ws | head -c 64 | xxd | head -2
 ```
 
 ---
@@ -275,6 +284,8 @@ RSProx puts a protocol-translating hop between client and server, needs `sudo` f
 | The login key is the jar constant, not jav_config `param=9` | `ar.ax`/`ar.ao` are `static final`, written only in `ar`'s static initializer; all four RSA sites in `client` read them; the only `getParameter` call site in the jar is `client.mf(String)`, which has no callers |
 | The game always dials port 43594 and takes the host from `codebase` | `ldc 43594` at six sites in the revision-242 game code; `client.init()` does `xd.if = tt().getHost()` where `tt()` returns `ClientConfiguration.getCodeBase()` |
 | `127.0.0.1` passes the client's host policy | `ud.ajx()` accepts `jagex.com`, `*.jagex.com`, `runescape.com`, `*.runescape.com`, `127.0.0.1`, `192.168.1.*` and any numeric IPv4 literal; everything else fails with `invalidhost` |
+| The codebase host is also the game host, so Jagex's codebase cannot be used | `client.init()` does `xd.if = tt().getHost()`, and `tt()` returns `ClientConfiguration.getCodeBase()`; the gamepack is fetched from the same URL |
+| The server already serves the client config and world list | OpenRune-Central `CentralHttpRoutes` exposes `/jav_config.ws`, `/worldslist.ws`, `/worlds.js` and `/health`; `JavConfigCache` builds the body from `JavConfigSettings` (`revision`, `configProps`, `remoteUrlTemplate`, `refreshMinutes`, `httpTimeoutSeconds`) |
 | `param=NN=VALUE` lines become applet properties | RuneLite `ClientConfigLoader.fetch`: `param` lines are split at the second `=` and put into `RSConfig.getAppletProperties()` |
 | The launcher accepts `--jav_config <url>` | `OpenRune/Launcher` `Launcher.java`: `runelite-jav://…` → `--jav_config http://…` |
 | RuneLite passes the jav_config URL to the client | `runelite/runelite` `ClientLoader.downloadConfig()` reads `javConfigUrl` and fetches the config |
