@@ -28,7 +28,7 @@
 - Consumes: `rsprox-launcher.jar` from the `blurite/rsprox` v1.0 release (cross-platform Java; the release ships only `RSProxSetup.exe` and `RSProx.AppImage` for the GUI builds, so the jar is the macOS route).
 - Produces: a recorded answer to "does RSProx's RuneLite path reach a custom proxy target on macOS?"
 
-- [ ] **Step 1: Download the launcher**
+- [x] **Step 1: Download the launcher**
 
 ```bash
 mkdir -p ~/tools/rsprox && cd ~/tools/rsprox
@@ -36,11 +36,18 @@ curl -L -o rsprox-launcher.jar \
   https://github.com/blurite/rsprox/releases/download/v1.0/rsprox-launcher.jar
 ```
 
-- [ ] **Step 2: Read the macOS loopback whitelist script from the RSProx README**
+- [x] **Step 2: Read the macOS loopback whitelist script from the RSProx README**
 
-It is the `macOS Support (OSRS)` section. It whitelists loopback addresses for a group id — group `2` is Oldschool, **`3` is the first custom target**. For a local private server, group `3` is what we need. Capture the exact commands; they go into the Elysium repo as a script in Task 6.
+It is the `macOS Support (OSRS)` section. It whitelists loopback addresses for a group id — group `2` is Oldschool, **`3` is the first custom target**.
 
-- [ ] **Step 3: Run the whitelist script for group 3**
+The mapping is exact, from `blurite/rsprox` `proxy/src/main/kotlin/net/rsprox/proxy/worlds/`:
+
+- `LocalHostAddress.fromWorldId(worldId, config)` → `127.<worldId >> 8>.<worldId & 0xFF>.<suffix>`
+- `LocalAddressRanges.osrsSuffix(targetId)` → `2 + targetId`, so target id `1` → suffix **`3`**
+
+So the alias for world `w` in the Elysium target is `127.$((w / 256)).$((w % 256)).3`. `tools/elysium/client/whitelist-loopback.sh` implements exactly this and defaults to `GROUP_ID=3`, worlds 300–650.
+
+- [ ] **Step 3: Run the whitelist script for group 3** — *needs the user's `sudo` password*
 
 ```bash
 # exact commands from the RSProx README, GROUP_ID=3, MODE=+
@@ -83,7 +90,7 @@ Three outcomes, and what each means:
 - Consumes: `.data/client.key` (the modulus), `game.yml` (the revision and port).
 - Produces: `~/.rsprox/proxy-targets.yaml` with one Elysium target.
 
-- [ ] **Step 1: Write the generator**
+- [x] **Step 1: Write the generator**
 
 The script reads the modulus out of `.data/client.key` and writes the target file. It must not print the modulus to stdout.
 
@@ -119,7 +126,7 @@ echo "Wrote $HOME/.rsprox/proxy-targets.yaml (revision $REVISION, port $PORT)."
 > makes a *remote* jav_config usable against a *local* server. If Task 1 shows the rewrite does not happen, this
 > becomes a locally-served `jav_config.ws` instead; that is the one-line difference between the two routes.
 
-- [ ] **Step 2: Run it and verify the file**
+- [x] **Step 2: Run it and verify the file**
 
 ```bash
 bash tools/elysium/client/write-proxy-target.sh
@@ -248,6 +255,7 @@ with Talk-to, and assert `get_dialogue` shows *"Welcome to Elysium, <name>."* wi
 | macOS needs a loopback-address whitelist; group id `3` is the first custom target | `blurite/rsprox` README § *macOS Support (OSRS)* |
 | RSProx's native client patching is Windows/Linux only; its RuneLite path is "All Operating systems" | `blurite/rsprox` README § *Old School RuneScape* → *Patch Tool* |
 | RSProx v1.0 ships only `RSProxSetup.exe`, `RSProx.AppImage` and a cross-platform `rsprox-launcher.jar` | `blurite/rsprox` release v1.0 assets |
+| The loopback alias for a world in a custom target is `127.<w>>8>.<w&0xFF>.<2+targetId>` | `blurite/rsprox` `LocalHostAddress.kt` + `LocalAddressRanges.kt` |
 | The installed RuneLite is 1.13.4, but revision 242 requires 1.13.6 | `~/.runelite/repository2/client-1.13.4.jar`; `MRobertEvers/oldschool-clientc` toolchain notes |
 | The Developer-Tools plugin builds clean from `main` with 120 tools and 38 passing tests | `./gradlew build` in `/Users/snail/Documents/MiniMax/OpenRune-Developer-Tools` |
 | Upstream's published Developer-Tools release is the stale 54-tool build | `releases/latest` = `v0.1.0-3` (2026-09-12) built from `prod`; `main` = `de754c19` with the 120-tool `McpTools.java` |
