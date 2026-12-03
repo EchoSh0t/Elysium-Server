@@ -68,6 +68,22 @@ central:
   same-instance: true
   host: "127.0.0.1"
   link-port: 9091
+  # The `jav_config.ws` this server hands to clients. The body is fetched from
+  # `remote-url-template` (formatted with `revision`) and `props` is merged over it.
+  jav-config:
+    revision: 242
+    remote-url-template: "https://client.blurite.io/jav_local_%d.ws"
+    props:
+      title: "Elysium"
+      # The client takes the game host from `codebase` and always dials port 43594.
+      codebase: "http://127.0.0.1:8080/"
+      cachedir: "elysium"
+      "param=12": "255"
+      "param=17": "http://127.0.0.1:8080/worldslist.ws"
+      "param=25": "242"
+      # client.gx.Z selects the login stage: false routes to the "play via the
+      # Jagex Launcher" migration screen instead of the login form.
+      "param=30": "true"
   postgres:
     pool-size: 10
 
