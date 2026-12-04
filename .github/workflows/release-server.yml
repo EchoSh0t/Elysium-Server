@@ -90,7 +90,7 @@ jobs:
             ## Contents
             - `server.jar` - runnable server (`java -jar server.jar`)
             - `game.yml` - server configuration
-            - `.data/` - compiled cache, gamevals, and RSA keys (raw-cache sources omitted)
+            - `.data/` - compiled cache and gamevals (raw-cache sources, RSA keys and the embedded database directory omitted)
 
             Extract the zip, then run from that directory:
             ```bash

@@ -60,3 +60,7 @@ logs/
 .claude/settings.local.json
 .mcp.json
 /bench
+
+# Packaging leftovers
+release-bundle
+openrune-server-release.zip

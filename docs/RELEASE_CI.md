@@ -13,7 +13,7 @@ OpenRune Server ships runnable releases through the [Release Server](../workflow
 4. **Bundle the release** into `openrune-server-release.zip` containing:
    - `server.jar`
    - `game.yml`
-   - `.data/` (compiled cache, gamevals, RSA keys; `raw-cache` sources are excluded)
+   - `.data/` (compiled cache and gamevals; `raw-cache` sources, RSA keys and the embedded database directory are excluded)
 5. **Upload** the zip as a workflow artifact (kept for 14 days).
 6. **Create a GitHub release** (when enabled) tagged `YYYY-MM-DD-<branch>-<short-sha>` with the zip attached.
 
@@ -83,12 +83,10 @@ server/app/build/libs/server.jar
 To assemble a release bundle like CI:
 
 ```bash
-mkdir -p release-bundle/.data
-cp server/app/build/libs/server.jar release-bundle/
-cp game.yml release-bundle/
-rsync -a --exclude 'raw-cache' .data/ release-bundle/.data/
-cd release-bundle && zip -r ../openrune-server-release.zip .
+bash tools/scripts/package_server_release.sh
 ```
+
+That writes `openrune-server-release.zip` at the repository root.
 
 Run the server from the extracted bundle directory:
 
