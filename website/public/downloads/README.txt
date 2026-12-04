@@ -1,21 +1,21 @@
 Elysium client downloads
 
-Recommended: Elysium.jar (Java 17+, 21 fine)
+Recommended: Elysium.jar
   java -jar Elysium.jar
-  Press Play — installs the pinned client (RuneLite 1.13.4 / OSRS 241)
-  from https://snailbyte.co.uk/client/241/
+  Press Play — it downloads the pinned client, patches it for this server
+  and starts it. The server's RSA modulus is read from its jav_config, so the
+  same launcher works against any Elysium server.
 
 macOS .dmg note
-  The Apple Silicon / Intel dmgs are not notarized. After a browser download,
-  Gatekeeper may say the app is “damaged”. Prefer the Jar, or:
-    xattr -cr /Applications/Elysium.app
+  The .dmg is signed and notarised. If macOS still blocks it after a browser
+  download, remove the quarantine flag:
+    xattr -dr com.apple.quarantine /Applications/Elysium.app
   then open the app again.
 
-Game server: 82.38.2.90:43594
-jav_config: https://snailbyte.co.uk/client/live/jav_config.ws
-world_list: https://snailbyte.co.uk/client/live/world_list.ws
-pinned feed: https://snailbyte.co.uk/client/241/bootstrap.json
+Game server: play.elysiumrs.com:43594
+jav_config: https://play.elysiumrs.com/jav_config.ws
+world_list: https://play.elysiumrs.com/worldslist.ws
 
-1. Create an account at https://snailbyte.co.uk/register
-2. Download the hub jar from https://snailbyte.co.uk/play
-3. Press Play, wait for the client update, then log in
+1. Create an account at https://elysiumrs.com/register
+2. Download the launcher from https://elysiumrs.com/download
+3. Press Play, wait for the client download, then log in
