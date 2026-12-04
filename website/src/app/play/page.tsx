@@ -9,23 +9,23 @@ const DOWNLOADS = [
   {
     platform: "Jar",
     detail: "Works everywhere — hub jar (Java 17+). Same client as the installers",
-    url: process.env.NEXT_PUBLIC_DOWNLOAD_JAR_URL || "https://snailbyte.co.uk/downloads/Elysium.jar",
+    url: process.env.NEXT_PUBLIC_DOWNLOAD_JAR_URL || "https://elysiumrs.com/downloads/Elysium.jar",
     primary: true,
   },
   {
     platform: "Windows",
-    detail: "ElysiumSetup.exe — hub + pinned 241 client",
-    url: process.env.NEXT_PUBLIC_DOWNLOAD_WINDOWS_URL || "https://snailbyte.co.uk/downloads/ElysiumSetup.exe",
+    detail: "ElysiumSetup.exe — hub + pinned 242 client",
+    url: process.env.NEXT_PUBLIC_DOWNLOAD_WINDOWS_URL || "https://elysiumrs.com/downloads/ElysiumSetup.exe",
   },
   {
     platform: "macOS",
-    detail: "Apple Silicon .dmg — signed and notarized",
-    url: process.env.NEXT_PUBLIC_DOWNLOAD_MACOS_URL || "https://snailbyte.co.uk/downloads/Elysium-aarch64.dmg",
+    detail: "Apple Silicon .dmg — Developer ID signed",
+    url: process.env.NEXT_PUBLIC_DOWNLOAD_MACOS_URL || "https://elysiumrs.com/downloads/Elysium-aarch64.dmg",
   },
   {
     platform: "Linux",
-    detail: "AppImage — hub + pinned 241 client",
-    url: process.env.NEXT_PUBLIC_DOWNLOAD_LINUX_URL || "https://snailbyte.co.uk/downloads/Elysium.AppImage",
+    detail: "AppImage — hub + pinned 242 client",
+    url: process.env.NEXT_PUBLIC_DOWNLOAD_LINUX_URL || "https://elysiumrs.com/downloads/Elysium.AppImage",
   },
 ];
 
@@ -33,8 +33,8 @@ export default function PlayPage() {
   return (
     <>
       <PageHeader title={`Play ${SITE.name}`}>
-        Download the Elysium hub, hit Play, and it installs our pinned client (RuneLite 1.13.4 for revision 241)
-        from snailbyte — branded for this server, no live Jagex/RuneLite feed and no third-party proxy.
+        Download the Elysium hub, hit Play, and it installs the pinned client (RuneLite 1.13.6 for revision 242),
+        patches it against this server&apos;s jav_config and starts it — no third-party proxy in the chain.
       </PageHeader>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-12">
         <section className="panel prose-osrs p-6">
@@ -48,8 +48,8 @@ export default function PlayPage() {
           </ol>
           <p className="mt-4 text-sm text-mist-dim">
             Jar: <code className="text-star-300">java -jar Elysium.jar</code>. The macOS download is an Apple Silicon
-            app, signed and notarized. Uninstall any old Elysium/Unethicalite launcher first so you are not launching a
-            stale copy.
+            app signed with a Developer ID certificate. Uninstall any old Elysium/Unethicalite launcher first so you are
+            not launching a stale copy.
           </p>
         </section>
 
