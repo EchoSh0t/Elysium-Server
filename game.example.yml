@@ -87,8 +87,13 @@ central:
       "param=12": "255"
       "param=17": "http://127.0.0.1:8080/worldslist.ws"
       "param=25": "242"
-      # client.gx.Z selects the login stage: false routes to the "play via the
-      # Jagex Launcher" migration screen instead of the login form.
+      # The client login stage, and it must stay "true". client.gx.Z is
+      # Boolean.parseBoolean(param 30): true offers the legacy username and
+      # password form, reached from "Existing User" through the "Login" button
+      # on the "The move is almost here" notice. With false, "Existing User"
+      # opens the "play via the Jagex Launcher" migration modal instead, which
+      # has no way forward, so no player can log in at all. Upstream ships true
+      # and tools/scripts/check_login_stage.sh enforces it in CI and releases.
       "param=30": "true"
       # The client launcher reads the server's RSA public modulus from here.
       # publish-client-key.sh fills this in after the keys are generated.

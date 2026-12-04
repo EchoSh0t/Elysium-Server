@@ -50,6 +50,9 @@ jobs:
       - name: Prepare game config
         run: cp game.example.yml game.yml
 
+      - name: Check the client login stage
+        run: bash tools/scripts/check_login_stage.sh
+
       - name: Build the cache
         run: |
           chmod +x gradlew

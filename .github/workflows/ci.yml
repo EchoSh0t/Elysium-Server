@@ -79,6 +79,9 @@ jobs:
           [ -f game.yml ] || cp game.example.yml game.yml
           ./gradlew generateRsa
 
+      - name: Check the client login stage
+        run: bash tools/scripts/check_login_stage.sh
+
       - name: Compile and run tests
         run: ./gradlew assemble test integration
 
