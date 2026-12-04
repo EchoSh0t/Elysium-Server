@@ -25,6 +25,7 @@ import org.rsmod.api.totp.laravel.TwoFactorSecretResolver
 import org.rsmod.api.totp.useSecret
 import org.rsmod.events.EventBus
 import org.rsmod.game.GameUpdate
+import org.rsmod.game.LoginRestrictions
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 
@@ -35,6 +36,7 @@ private constructor(
     private val config: ServerConfig,
     private val update: GameUpdate,
     private val mapClock: MapClock,
+    private val loginRestrictions: LoginRestrictions,
     private val eventBus: EventBus,
     private val playerReg: PlayerRegistry,
     private val accountReg: AccountRegistry,
@@ -130,6 +132,7 @@ private constructor(
                 loginTimingLogs = config.loginTimingLogs,
                 update = update,
                 mapClock = mapClock,
+                loginRestrictions = loginRestrictions,
                 eventBus = eventBus,
                 accountRegistry = accountReg,
                 playerRegistry = playerReg,

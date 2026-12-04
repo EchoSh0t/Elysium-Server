@@ -95,14 +95,37 @@ config:
     jav_config_url: https://client.blurite.io/jav_local_242.ws
     varp_count: 15000
     revision: 242
+    game_server_port: 43594
     modulus: YOUR_MODULUS_KEY_HERE
 ```
 
 Find the modulus in the project root `.data/client.key`, copy it exactly, and replace `YOUR_MODULUS_KEY_HERE`. If `.rsprox` does not exist, launching RSProx once will create it.
-Note: RSprox for Private Servers only works currently on Windows and Linux, NOT MacOS!
+
+For a remote host (not `127.0.0.1`), host your own `jav_config.ws` + `world_list.ws` with that IP — Blurite’s default world list is localhost-only. Elysium’s ready-made target is at `https://snailbyte.co.uk/downloads/elysium-proxy-targets.yaml` (import via RSProx **+ → From URL…**).
+
+Note: RSProx for private servers only works currently on Windows and Linux, not macOS.
 
 > [!WARNING]
 > And stay away from client's like Devious, as they have been caught adding Account Stealer into their client.
+
+## 🌐 Website & staff panel
+`website/` is the public Next.js site — news, hiscores, the item and monster database, and
+**account registration** — plus the staff admin area at `/admin`.
+
+- **Account registration** happens on the site. With `accounts.auto-register: false` in `game.yml`
+  the site is the only way to create an account, and logging in with an unknown username returns
+  "invalid username or password".
+- The site never talks to the game server directly. It calls the `website-api` plugin
+  (`content/other/website-api`, `127.0.0.1:8091`) for registration, online counts and hiscores.
+- The staff area calls a second, private API: the `web-panel` plugin
+  (`content/other/web-panel`, `127.0.0.1:8090`). Staff sign in with their game account plus an
+  authenticator app.
+
+Both APIs bind to loopback by default and authenticate with a shared key
+(`.data/website-api.properties`, `.data/web-panel.properties`). See
+[`website/README.md`](website/README.md) for the full setup, the deployment options and the admin
+API reference.
+
 ## 🤖 AI testing (MCP)
 
 The [OpenRune-Developer-Tools](https://github.com/OpenRune/OpenRune-Developer-Tools) client plugin runs a local MCP server (`http://127.0.0.1:7780/mcp`) so AI agents like Claude can test server content in a live client: walk NPC dialogue trees, screenshot and diff interfaces, read varbits/clientscript history, interact with NPCs/objects/items and wait on game conditions. A live dashboard at `http://127.0.0.1:7780/` shows every call the AI makes, with results and screenshots. Setup, example prompts and verification flows are documented in [AGENTS.md](AGENTS.md).

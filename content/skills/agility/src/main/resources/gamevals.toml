@@ -1,0 +1,27 @@
+[gamevals.varp]
+agility_course = 64070
+agility_mark_minute = 64071
+agility_laps_draynor = 64072
+agility_laps_gnome = 64073
+agility_settings = 64074
+agility_laps_kharid = 64075
+agility_laps_varrock = 64076
+agility_laps_canifis = 64077
+agility_laps_falador = 64078
+agility_laps_seers = 64079
+agility_laps_pollnivneach = 64080
+agility_laps_rellekka = 64081
+agility_laps_ardougne = 64082
+
+[gamevals.varbit]
+agility_course_stage = 64010
+agility_lap_messages_off = 64011
+
+[gamevals.currency]
+mark_of_grace = 65532
+
+[gamevals.dbrow]
+shop_currency_mark_of_grace = 63502
+
+[gamevals.inv]
+agility_grace_shop = 1103
