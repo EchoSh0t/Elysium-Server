@@ -16,6 +16,7 @@
 - The game server binds **43594** (game), **8080** (central HTTP) and **9091** (world link). Only **43594**, **80** and **443** may be reachable from the internet.
 - `game.yml` on the VPS is authoritative. A deploy writes `game.yml.default` and copies it only when `game.yml` is absent — the same rule `update-test-server.yml` already uses.
 - The launcher reads the modulus from the server's jav_config, so a new key pair needs no launcher change. Run `tools/elysium/publish-client-key.sh` after any key regeneration and restart the server.
+- The release bundle no longer ships a key pair, so the VPS generates **its own** on first boot and the private key never leaves the machine. Its modulus must be published into the VPS's own `game.yml` before any client connects: the launcher patches the client with the modulus it reads from the jav_config, so a stale modulus in `game.yml` means every login fails.
 - The game takes its host from the jav_config `codebase` and always dials 43594, so `codebase` and `param=17` must carry the public name.
 - `/etc/elysium/db.env` is the single source of truth for the database credentials. The `postgres` block of `game.yml` is rendered from it, never hand-edited.
 - Multi-line scripts are written to a local file, copied with `scp`, run on the VPS and removed. Do not nest heredocs inside `ssh '...'`, where the quoting is easy to get wrong.
@@ -423,8 +424,10 @@ Expected: `active` and `OK: 43594 is listening`.
 
 **Interfaces:**
 - Consumes: the running service from Task 5, `PLAY_DOMAIN`, `/etc/elysium/db.env`.
-- Produces: a jav_config that hands clients the public host and the public world list, and a
-  game that talks to the external database. Task 10 and every later phase depend on this.
+- Produces: a jav_config that hands clients the public host and the public world list, a
+  game that talks to the external database, and an `elysium_modulus` that is the VPS's own
+  key pair rather than the one that rode in on the bundle. Task 10 and every later phase
+  depend on this.
 
 - [ ] **Step 1: Render the public host and the database block into game.yml**
 
@@ -470,14 +473,54 @@ ssh deploy@PLAY_IP 'sudo systemctl restart elysium-server && sleep 30 && sudo sy
 
 Expected: `Server ready`, `Bound to ports: 43594`, no errors.
 
-- [ ] **Step 3: Confirm the jav_config advertises the public host**
+- [ ] **Step 3: Publish the VPS's own modulus into game.yml**
+
+The bundle no longer carries a key pair, so the server generated its own in
+`/opt/elysium/.data/client.key` on its first boot. The jav_config must publish
+*that* modulus, not the one that came in on the bundle.
 
 ```bash
+cat > /tmp/publish-modulus.sh <<'EOS'
+#!/usr/bin/env bash
+set -euo pipefail
+KEY=/opt/elysium/.data/client.key
+CONFIG=/opt/elysium/game.yml
+if [ ! -f "$KEY" ]; then
+  echo "no $KEY; the server has not generated a key pair yet"
+  exit 1
+fi
+MODULUS="$(sed -n 's/^Modulus: //p' "$KEY")"
+if [ "${#MODULUS}" -ne 256 ]; then
+  echo "$KEY does not hold a 256 character hex modulus"
+  exit 1
+fi
+sudo python3 - "$MODULUS" "$CONFIG" <<'PY'
+import re, sys
+modulus, path = sys.argv[1:3]
+text = open(path).read()
+text = re.sub(r'^(\s*)"elysium_modulus": ".*"$', rf'\1"elysium_modulus": "{modulus}"', text, count=1, flags=re.M)
+open(path, 'w').write(text)
+PY
+sudo grep -n 'elysium_modulus' "$CONFIG"
+EOS
+scp /tmp/publish-modulus.sh deploy@PLAY_IP:/tmp/publish-modulus.sh
+ssh deploy@PLAY_IP 'bash /tmp/publish-modulus.sh && rm -f /tmp/publish-modulus.sh'
+```
+
+This mirrors `tools/elysium/publish-client-key.sh`, which does the same thing in the
+repository. The server must be restarted afterwards so it serves the new modulus.
+
+- [ ] **Step 4: Restart and confirm the jav_config advertises the public host and the VPS's own modulus**
+
+```bash
+ssh deploy@PLAY_IP 'sudo systemctl restart elysium-server && sleep 30 && sudo systemctl is-active elysium-server'
 ssh deploy@PLAY_IP "curl -s http://127.0.0.1:8080/jav_config.ws | grep -E '^(title|codebase|cachedir)=|^param=(12|17)=|elysium_modulus'"
+ssh deploy@PLAY_IP "sed -n 's/^Modulus: //p' /opt/elysium/.data/client.key"
 ```
 
 Expected: `codebase=http://PLAY_DOMAIN/`, `param=17=http://PLAY_DOMAIN/worldslist.ws`,
-`param=12=255`, and the `elysium_modulus` line present.
+`param=12=255`, and the `elysium_modulus` value matching the modulus in
+`.data/client.key` character for character.
 
 ---
 
@@ -684,7 +727,8 @@ ssh deploy@PLAY_IP 'sudo install -m 644 /tmp/elysium-healthcheck.cron /etc/cron.
 curl -sS https://PLAY_DOMAIN/jav_config.ws | grep -E '^(title|codebase)=|^param=(12|17)=|elysium_modulus'
 ```
 
-Expected: the public `codebase`, `param=12=255`, and the modulus line.
+Expected: the public `codebase`, `param=12=255`, and the modulus line — the launcher patches
+the client with that modulus, so it has to be the VPS's own key pair.
 
 - [ ] **Step 2: Confirm the game port is reachable from outside**
 
