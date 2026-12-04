@@ -19,7 +19,7 @@ const DOWNLOADS = [
   },
   {
     platform: "macOS",
-    detail: "Apple Silicon / Intel .dmg (unsigned — Gatekeeper may say “damaged”)",
+    detail: "Apple Silicon .dmg — signed and notarized",
     url: process.env.NEXT_PUBLIC_DOWNLOAD_MACOS_URL || "https://snailbyte.co.uk/downloads/Elysium-aarch64.dmg",
   },
   {
@@ -47,10 +47,9 @@ export default function PlayPage() {
             <li>Open the hub, press Play, wait for the client update, then log in.</li>
           </ol>
           <p className="mt-4 text-sm text-mist-dim">
-            Jar: <code className="text-star-300">java -jar Elysium.jar</code>. macOS .dmg is unsigned — if Gatekeeper
-            says “damaged”, run{" "}
-            <code className="text-star-300">xattr -cr /Applications/Elysium.app</code> or use the Jar.
-            Uninstall any old Elysium/Unethicalite launcher first so you are not launching a stale copy.
+            Jar: <code className="text-star-300">java -jar Elysium.jar</code>. The macOS download is an Apple Silicon
+            app, signed and notarized. Uninstall any old Elysium/Unethicalite launcher first so you are not launching a
+            stale copy.
           </p>
         </section>
 

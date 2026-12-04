@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+export const instant = false;
+
 /** Old bookmark: XP gains now live on the hiscores page. */
 export default async function TrackerRedirect({ searchParams }: PageProps<"/tracker">) {
   const params = await searchParams;
