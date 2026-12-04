@@ -3,6 +3,13 @@ name: Release Server
 permissions:
   contents: write
 
+# Every push to the branch starts a heavy Gradle build, and several of them
+# running at once get Maven Central to answer 429. Only the newest build for a
+# ref is worth finishing.
+concurrency:
+  group: release-server-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
