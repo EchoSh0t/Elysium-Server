@@ -13,6 +13,9 @@
 - Game revision is **242**. Game port is **43594**. Never change `game.yml` → `revision`.
 - The Elysium modulus is the `Modulus:` line of `.data/client.key`. **Never** copy `.data/game.key` (the private key) anywhere — not into a release bundle, not into a backup, not into a repository.
 - The public name is `PLAY_DOMAIN` and the host's address is `PLAY_IP`; the owner supplies both. Substitute the real values in every step that uses them.
+- `PLAY_DOMAIN` is `play.elysiumrs.com` and `PLAY_IP` is `82.38.2.90`. `play.elysiumrs.com` is a **DNS-only** Cloudflare record: the game port 43594 is raw TCP and cannot pass through Cloudflare's HTTP proxy, so an orange-clouded record would break every login.
+- The site host is `elysiumrs.com`, a **proxied** Cloudflare record for the same address. It serves the website and the downloads. The two names point at one box.
+- The only thing deployed to the VPS is this repository's `elysium` branch. Nothing else is a source for the server, the website or the admin API.
 - The game server binds **43594** (game), **8080** (central HTTP) and **9091** (world link). Only **43594**, **80** and **443** may be reachable from the internet.
 - `game.yml` on the VPS is authoritative. A deploy writes `game.yml.default` and copies it only when `game.yml` is absent — the same rule `update-test-server.yml` already uses.
 - The launcher reads the modulus from the server's jav_config, so a new key pair needs no launcher change. Run `tools/elysium/publish-client-key.sh` after any key regeneration and restart the server.
@@ -23,6 +26,71 @@
 - Comments: default to none. Only explain a non-obvious constraint.
 - One commit per task. Write the message to `/tmp/elysium-commit-msg.txt`, then `git commit -F /tmp/elysium-commit-msg.txt`.
 - The deploy user is `deploy`. It holds sudo. Root login and password authentication are disabled.
+
+---
+
+## Task 0: Bring the advanced Elysium build into the canonical repository
+
+**Files:**
+- Modify in this repository: `.data/gamevals/models.rscm`, `.data/gamevals/param.rscm`,
+  `.data/gamevals/queue.rscm`, `.data/gamevals/timer.rscm`, `.data/gamevals/varbit.rscm`,
+  `.data/gamevals/varn.rscm`, `.data/gamevals/varp.rscm`, `README.md`,
+  `api/net/src/main/kotlin/org/rsmod/api/net/rsprot/ConnectionHandler.kt`,
+  `api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt`
+- Add from the advanced branch: `content/other/website-api/`, `content/other/web-panel/`,
+  `website/`, `engine/game/src/main/kotlin/org/rsmod/game/LoginRestrictions.kt`
+
+**Interfaces:**
+- Consumes: the advanced build's branch `elysium-advanced` in `EchoSh0t/OpenRune-Server`.
+- Produces: an `elysium` branch carrying the upstream revision-242 work, the Elysium
+  foundation work **and** the advanced build's website, staff admin panel, account API and
+  agility content. This branch is the only source the VPS deploys from.
+
+The box runs the advanced build today. None of it is in this repository: `origin/main` was
+force-updated to an upstream revision-242 sync and the Elysium commits were left behind. They
+survive only on `elysium-advanced` in `EchoSh0t/OpenRune-Server`, so they are merged in here
+before anything is deployed. Deploying this branch without that merge would silently drop
+the website, the admin panel and the agility content.
+
+- [ ] **Step 1: Merge the advanced branch**
+
+```bash
+git fetch https://github.com/EchoSh0t/OpenRune-Server.git elysium-advanced:refs/remotes/advanced/elysium-advanced
+git merge --no-ff refs/remotes/advanced/elysium-advanced
+```
+
+Eleven files conflict. Resolve each one by the rule that owns it:
+
+- The seven `.data/gamevals/*.rscm` files are plain text, one `key=value` per line. Resolve
+  them as a **union**: every key from this branch is kept, every key the advanced branch has
+  that this branch does not is added, and where both define a key **this branch's value
+  wins** — it is the revision-242 sync, the advanced branch is from the revision-241 base.
+  Keep the files sorted by key with a trailing newline, as they are now.
+- `.data/gamevals/synth.rscm` stays **deleted**. Upstream removed it in revision 242
+  (`7f6142539`, "242 (#471)"), so the advanced branch's copy is stale and is not restored.
+- `ConnectionHandler.kt` and `AccountLoadResponseHook.kt` each gained a constructor
+  dependency from one side only. Keep **both**: import `org.rsmod.game.MapClock` and
+  `org.rsmod.game.LoginRestrictions`, take both as constructor parameters and pass both at
+  the construction site. `MapClock` is upstream revision 242's; `LoginRestrictions` is new in
+  the advanced branch and is bound in `server/app/.../modules/GameModule.kt`. Both bindings
+  must resolve after the merge.
+- `README.md` is merged by hand: keep this branch's Elysium README and add the website,
+  admin panel and account-registration sections from the advanced branch's README. Neither
+  side's sections may be lost.
+
+- [ ] **Step 2: Prove the merged tree builds**
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+./gradlew :server:app:shadowJar
+```
+
+Expected: `server/app/build/libs/server.jar` is produced. The build must include the merged
+`content/other/website-api` and `content/other/web-panel` modules, so a compile failure in
+either is a failed merge, not a pre-existing problem.
+
+Do not run the `install` task: it is finalised by `elysiumPublishClientKey`, which writes the
+client key's modulus into `game.yml`. Do not commit `.data/game.key` or `.data/client.key`.
 
 ---
 
