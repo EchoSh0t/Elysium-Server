@@ -10,7 +10,7 @@ import { SITE } from "@/lib/site";
 const FEATURES = [
   {
     title: "Authentic Old School",
-    body: "Built against OSRS revision 240. Movement, timings, XP rates and drop tables follow the live game, down to the tick.",
+    body: "Built against OSRS revision 242. Movement, timings, XP rates and drop tables follow the live game, down to the tick.",
   },
   {
     title: "Skills & training",

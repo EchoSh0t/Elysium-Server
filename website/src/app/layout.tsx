@@ -12,7 +12,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: { default: `${SITE.name} - ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description:
-    "A free Old School RuneScape server: authentic revision 240 gameplay, skills, quests and bosses. Create your free account and play today.",
+    "A free Old School RuneScape server: authentic revision 242 gameplay, skills, quests and bosses. Create your free account and play today.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
