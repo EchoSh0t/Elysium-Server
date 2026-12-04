@@ -19,8 +19,13 @@ const DOWNLOADS = [
   },
   {
     platform: "macOS",
-    detail: "Apple Silicon .dmg — Developer ID signed",
+    detail: "Apple Silicon .dmg — signed and notarized",
     url: process.env.NEXT_PUBLIC_DOWNLOAD_MACOS_URL || "https://elysiumrs.com/downloads/Elysium-aarch64.dmg",
+  },
+  {
+    platform: "macOS (Intel)",
+    detail: "Intel .dmg — signed and notarized",
+    url: process.env.NEXT_PUBLIC_DOWNLOAD_MACOS_INTEL_URL || "https://elysiumrs.com/downloads/Elysium-x64.dmg",
   },
   {
     platform: "Linux",
@@ -47,9 +52,9 @@ export default function PlayPage() {
             <li>Open the hub, press Play, wait for the client update, then log in.</li>
           </ol>
           <p className="mt-4 text-sm text-mist-dim">
-            Jar: <code className="text-star-300">java -jar Elysium.jar</code>. The macOS download is an Apple Silicon
-            app signed with a Developer ID certificate. Uninstall any old Elysium/Unethicalite launcher first so you are
-            not launching a stale copy.
+            Jar: <code className="text-star-300">java -jar Elysium.jar</code>. The macOS downloads are signed and
+            notarized by Apple, so they open without a Gatekeeper warning. Uninstall any old Elysium/Unethicalite launcher
+            first so you are not launching a stale copy.
           </p>
         </section>
 
