@@ -17,8 +17,8 @@
 # reach a client is checked rather than trusted.
 #
 # Usage: check_login_stage.sh [file ...]
-#        With no arguments, checks game.yml and game.example.yml in the
-#        repository root.
+#        With no arguments, checks game.yml, game.example.yml and
+#        game.host.yml in the repository root.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,7 +26,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 if [[ $# -gt 0 ]]; then
 	FILES=("$@")
 else
-	FILES=("${REPO_ROOT}/game.yml" "${REPO_ROOT}/game.example.yml")
+	FILES=(
+		"${REPO_ROOT}/game.example.yml"
+		"${REPO_ROOT}/game.host.yml"
+		"${REPO_ROOT}/game.yml"
+	)
 fi
 
 status=0

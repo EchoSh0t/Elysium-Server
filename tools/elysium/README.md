@@ -1,15 +1,41 @@
 # Elysium host scripts
 
-Scripts that run on the Elysium host (`82.38.2.90`), the Debian box that serves
-the game and the site. Each one is installed at the path listed below, so the
-host can be rebuilt from this repository rather than from memory.
+Scripts and configuration that run on the Elysium host (`82.38.2.90`), the Debian
+box that serves the game and the site. Each script is installed at the path
+listed below, so the host can be rebuilt from this repository rather than from
+memory.
 
 | Script | Installed at | Run by |
 |---|---|---|
 | `deploy-elysium.sh` | `/home/deploy/bin/deploy-elysium.sh` | the deploy user, `~/bin/deploy-elysium.sh <release-tag>` |
+| `render-game-yml.sh` | ships in the release bundle | the deploy script |
 | `elysium-healthcheck.sh` | `/usr/local/bin/elysium-healthcheck.sh` | `/etc/cron.d/elysium-healthcheck`, every five minutes |
 | `elysium-backup.sh` | `/usr/local/bin/elysium-backup.sh` | `/etc/cron.d/elysium-backup`, daily |
-| `../scripts/check_login_stage.sh` | `/usr/local/bin/elysium-check-login-stage.sh` | the deploy script and the health check |
+| `../scripts/check_login_stage.sh` | `/usr/local/bin/elysium-check-login-stage.sh` | the health check |
+
+## The host config
+
+`game.host.yml` in the repository root is the host's game configuration. It
+carries no secrets, so it is committed, and the deploy script renders it into
+`/opt/elysium/game.yml` with the three values a host cannot publish:
+
+| Placeholder | Filled from |
+|---|---|
+| `__ELYSIUM_MODULUS__` | `Modulus:` in `/opt/elysium/.data/client.key` |
+| `__ELYSIUM_DB_JDBC_URL__` | `ELYSIUM_DB_URL` in `/etc/elysium/db.env` |
+| `__ELYSIUM_DB_USER__` | `ELYSIUM_DB_USER` in `/etc/elysium/db.env` |
+| `__ELYSIUM_DB_PASSWORD__` | `ELYSIUM_DB_PASSWORD` in `/etc/elysium/db.env` |
+
+The rendered config is written to a temporary path and only moved into place
+once it is complete, and a config that still holds a placeholder is never
+written at all. The deploy script keeps the previous config as
+`/opt/elysium/game.yml.bak`.
+
+Because the deployed config is derived, a setting changed on the host is lost by
+the next deploy. Change `game.host.yml` in the repository instead.
+
+`game.example.yml` is the development config, used by CI and by a local server.
+It points at `http://127.0.0.1:8080/` and registers accounts on first login.
 
 ## The login stage guard
 
@@ -17,24 +43,27 @@ host can be rebuilt from this repository rather than from memory.
 `true`. With `false` the client routes "Existing User" to the Jagex Launcher
 migration modal, which has no way forward, so no player can log in at all.
 
-The deploy script checks the deployed config before it stops the server, so a
-bad config aborts the deploy rather than going live. The health check reports
-the same thing separately as `login_stage`, because a server with a broken
-login stage still looks healthy to a port check.
+The deploy script checks the deployed config before it stops the server, and
+checks the rendered config before it starts the server, so a bad config aborts
+the deploy rather than going live. The health check reports the same thing
+separately as `login_stage`, because a server with a broken login stage still
+looks healthy to a port check.
 
-Install it before either script:
+Install it for the health check:
 
 ```bash
 sudo install -m 755 tools/scripts/check_login_stage.sh \
   /usr/local/bin/elysium-check-login-stage.sh
 ```
 
+The deploy script uses the copy in the release bundle, so a host that has never
+run it before can still be deployed to.
+
 ## Not in this repository
 
 The rest of the host state is still only on the box, so a rebuild does not
 reproduce it yet: the systemd units (`elysium-server`, `elysium-web`), the
 Caddyfile in `/etc/caddy`, `/etc/elysium/db.env`, the site's `.env.local` in
-`/opt/elysium/website`, and the host's own `game.yml` with its database
-credentials and RSA modulus. The deploy script deliberately keeps the host's
-`game.yml` rather than replacing it, because that file carries those secrets
-and the host's own key pair.
+`/opt/elysium/website`, and the RSA key pair in `/opt/elysium/.data`. The
+private key never leaves the host, and the public half is read from it at
+deploy time.

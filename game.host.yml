@@ -1,0 +1,98 @@
+# The Elysium host's game configuration, committed and free of secrets.
+#
+# The host renders this file into /opt/elysium/game.yml on every deploy, so the
+# deployed config is derived from the repository rather than hand edited. The
+# placeholders in it are the values a host cannot publish: the RSA public
+# modulus from .data/client.key, and the database URL, user and password from
+# /etc/elysium/db.env.
+#
+# tools/elysium/render-game-yml.sh fills them in and refuses to write a config
+# that still holds a placeholder.
+#
+# The client login stage below must stay "true". With false the client routes
+# "Existing User" to the Jagex Launcher migration modal, which has no way
+# forward, so no player can log in at all. tools/scripts/check_login_stage.sh
+# enforces it in CI, in the release packaging and on the host.
+#
+# Game values
+# You want to edit these to fit your game.
+name: "Elysium"
+game-port: 43594
+revision: 242
+environment: "LIVE"
+world: 255
+
+# Every gameplay mode this world serves, each with its own player saves.
+world-types: ["main"]
+
+gameplay:
+  # Farming growth speed: integer 1-100. 1 is normal, 5 is five times faster.
+  farming-growth-rate: 1
+  drop-rates:
+    # Server-wide multiplier for drops flagged `boosted`.
+    multiplier: 1.0
+  clue-scrolls:
+    # Clue scrolls a player can hold per tier once X Marks the Spot is done.
+    base-capacity: 2
+  # Where new accounts start the "Level-up pop-up notifications" setting.
+  level-up-popups: true
+  # Log players out when their client reports them idle.
+  idle-logout: true
+  # Minutes between home teleport casts.
+  home-teleport-cooldown: 30
+  # Random events (the Genie) appear during play, as on live.
+  random-events: true
+  # Allow cosmetic bots, including manual spawns through ::bots.
+  bots-enabled: true
+  gravestones:
+    # Lost items go to a gravestone the player can reclaim.
+    enabled: true
+  quest-requirements:
+    # "respect-progress" gates on saved quest progress, "assume-completed" bypasses the gates.
+    mode: "respect-progress"
+    virtual-completions: []
+    virtual-lines: []
+  run-energy:
+    drain-denominator: 1
+    infinite: false
+
+accounts:
+  # Accounts are created on the website (content/other/website-api); unknown usernames are refused.
+  auto-register: false
+
+database:
+  # The game's own database. It is also the website API's database, so account creation
+  # through the site writes into the same tables the login path reads.
+  postgres:
+    jdbc-url: "__ELYSIUM_DB_JDBC_URL__"
+    user: "__ELYSIUM_DB_USER__"
+    password: "__ELYSIUM_DB_PASSWORD__"
+
+central:
+  same-instance: true
+  host: "127.0.0.1"
+  link-port: 9091
+  # The `jav_config.ws` this server hands to clients. The body is fetched from
+  # `remote-url-template` (formatted with `revision`) and `props` is merged over it.
+  jav-config:
+    revision: 242
+    remote-url-template: "https://client.blurite.io/jav_local_%d.ws"
+    props:
+      title: "Elysium"
+      # The client takes the game host from `codebase` and always dials port 43594.
+      codebase: "https://play.elysiumrs.com/"
+      cachedir: "elysium"
+      "param=12": "255"
+      "param=17": "https://play.elysiumrs.com/worldslist.ws"
+      "param=25": "242"
+      # client.gx.Z selects the login stage: false routes to the "play via the
+      # Jagex Launcher" migration screen instead of the login form.
+      "param=30": "true"
+      # The client launcher reads the server's RSA public modulus from here. The server
+      # generated its own key pair on first boot; publish-modulus.sh fills this in.
+      "elysium_modulus": "__ELYSIUM_MODULUS__"
+  postgres:
+    jdbc-url: "__ELYSIUM_DB_JDBC_URL__"
+    user: "__ELYSIUM_DB_USER__"
+    password: "__ELYSIUM_DB_PASSWORD__"
+    pool-size: 10

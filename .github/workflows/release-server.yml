@@ -53,6 +53,9 @@ jobs:
       - name: Check the client login stage
         run: bash tools/scripts/check_login_stage.sh
 
+      - name: Check the host config renders
+        run: bash tools/elysium/render-game-yml.sh --check game.host.yml
+
       - name: Build the cache
         run: |
           chmod +x gradlew
