@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!--
+  The index for the Elysium download folder.
+
+  This file is the template for that index. The script
+  tools/elysium/elysium-render-downloads-index.sh copies it into the download
+  folder and replaces the DOWNLOADS marker with a table built from the files
+  that are actually there, so the index can never miss a published build. It
+  writes SHA256SUMS next to it as well.
+
+  The page is served by Caddy from /downloads/, so it is a standalone file
+  with its own styles rather than a page of the site.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elysium downloads</title>
+<link rel="icon" href="https://elysiumrs.com/elysium-star.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 3rem 1.25rem 4rem;
+    background-color: #05070f;
+    background-image:
+      radial-gradient(ellipse at top, rgb(116 162 242 / 0.12), transparent 60%),
+      radial-gradient(1px 1px at 23px 41px, rgb(255 255 255 / 0.55), transparent),
+      radial-gradient(1px 1px at 137px 89px, rgb(180 207 255 / 0.45), transparent),
+      radial-gradient(1.5px 1.5px at 211px 173px, rgb(255 255 255 / 0.4), transparent),
+      radial-gradient(1px 1px at 71px 227px, rgb(180 207 255 / 0.35), transparent);
+    background-size: 100% 100%, 290px 290px, 290px 290px, 290px 290px, 290px 290px;
+    background-attachment: fixed;
+    color: #e4ebf8;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+
+  main { max-width: 56rem; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+
+  header img { width: 3rem; height: 3rem; }
+
+  h1 {
+    margin: 0;
+    font-family: Cinzel, Georgia, serif;
+    font-size: 2rem;
+    letter-spacing: 0.02em;
+    color: #dbe7ff;
+    text-shadow: 0 0 18px rgb(116 162 242 / 0.45), 1px 1px 0 #000;
+  }
+
+  h2 {
+    margin: 2.5rem 0 0.75rem;
+    font-family: Cinzel, Georgia, serif;
+    font-size: 1.15rem;
+    color: #b4cfff;
+  }
+
+  p { margin: 0.75rem 0; color: #9ba8c6; }
+
+  strong { color: #e4ebf8; }
+
+  a { color: #b4cfff; text-underline-offset: 2px; }
+
+  a:hover { color: #ffffff; }
+
+  .panel {
+    border: 1px solid #232e50;
+    border-radius: 0.375rem;
+    background: rgb(10 15 30 / 0.8);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 30px rgb(0 0 0 / 0.45);
+    padding: 1.5rem;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+
+  th {
+    text-align: left;
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    border-bottom: 1px solid #232e50;
+    color: #b4cfff;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-bottom: 1px solid rgb(35 46 80 / 0.55);
+    vertical-align: baseline;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  td.file { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+
+  td.size { text-align: right; white-space: nowrap; color: #9ba8c6; }
+
+  th.size, td.size { padding-right: 1.25rem; }
+
+  td.hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; color: #6f7ea3; white-space: nowrap; }
+
+  .note { font-size: 0.875rem; }
+
+  code {
+    border-radius: 0.25rem;
+    background: #151d36;
+    padding: 0.15rem 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    color: #e4ebf8;
+  }
+
+  pre {
+    overflow-x: auto;
+    border: 1px solid #232e50;
+    border-radius: 0.375rem;
+    background: #0a0f1e;
+    padding: 0.9rem 1rem;
+  }
+
+  pre code { background: none; padding: 0; }
+
+  ul { padding-left: 1.25rem; }
+
+  li { margin: 0.35rem 0; color: #9ba8c6; }
+
+  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #3a5594;
+    border-radius: 0.375rem;
+    padding: 0.65rem 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #05070f;
+    background: linear-gradient(to bottom, #ffffff, #b4cfff 45%, #74a2f2);
+    box-shadow: 0 0 0 1px #000, 0 6px 24px rgb(116 162 242 / 0.35);
+  }
+
+  .button:hover { color: #05070f; filter: brightness(1.1); }
+
+  .button.secondary {
+    border-color: #36436d;
+    color: #b4cfff;
+    background: linear-gradient(to bottom, #36436d, #151d36);
+    box-shadow: 0 0 0 1px #000;
+  }
+
+  footer { margin-top: 3rem; border-top: 1px solid #232e50; padding-top: 1.25rem; font-size: 0.8rem; color: #6f7ea3; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="https://elysiumrs.com/elysium-star.png" alt="" width="48" height="48">
+    <h1>Elysium downloads</h1>
+  </header>
+
+  <p>
+    Every launcher build for Elysium is in this folder. The installers and the AppImage carry their own
+    Java, so they need nothing installed first. <strong>Elysium.jar</strong> is the launcher on its own and
+    needs a Java 11 or newer runtime on the machine.
+  </p>
+
+  <h2>Files</h2>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>File</th>
+          <th class="size">Size</th>
+          <th>SHA-256</th>
+        </tr>
+      </thead>
+      <tbody>
+<!-- DOWNLOADS -->
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Checking a download</h2>
+  <div class="panel note">
+    <p>
+      <a href="SHA256SUMS">SHA256SUMS</a> holds the SHA-256 of every file here. To check what you downloaded,
+      put it in the same folder and run:
+    </p>
+    <pre><code>sha256sum -c SHA256SUMS</code></pre>
+    <p>On macOS the command is <code>shasum -a 256 -c SHA256SUMS</code>.</p>
+  </div>
+
+  <h2>macOS</h2>
+  <div class="panel note">
+    <p>
+      The <code>.dmg</code> files are signed and notarized by Apple, so they open without a Gatekeeper warning.
+      If macOS still blocks one after a browser download, remove the quarantine flag and open it again:
+    </p>
+    <pre><code>xattr -dr com.apple.quarantine /Applications/Elysium.app</code></pre>
+    <p><code>Elysium-aarch64.dmg</code> is for Apple Silicon. <code>Elysium-x64.dmg</code> is for Intel.</p>
+  </div>
+
+  <div class="cta">
+    <a class="button" href="https://elysiumrs.com/play">Download guide</a>
+    <a class="button secondary" href="https://elysiumrs.com/register">Create an account</a>
+  </div>
+
+  <footer>
+    <p>
+      New here? Create an account on the site, open the launcher, press Play and wait for the client
+      download. The launcher finds the server, matches the client to it and starts the game.
+    </p>
+    <p><a href="https://elysiumrs.com">elysiumrs.com</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -11,6 +11,8 @@ memory.
 | `render-game-yml.sh` | ships in the release bundle | the deploy script |
 | `elysium-healthcheck.sh` | `/usr/local/bin/elysium-healthcheck.sh` | `/etc/cron.d/elysium-healthcheck`, every five minutes |
 | `elysium-backup.sh` | `/usr/local/bin/elysium-backup.sh` | `/etc/cron.d/elysium-backup`, daily |
+| `elysium-render-downloads-index.sh` | `/usr/local/bin/elysium-render-downloads-index.sh` | the deploy user, after a publish and on a timer |
+| `downloads-index.html` | `/usr/local/share/elysium/downloads-index.html` | the index renderer |
 | `../scripts/check_login_stage.sh` | `/usr/local/bin/elysium-check-login-stage.sh` | the health check |
 | `Caddyfile` | `/etc/caddy/Caddyfile` | the Caddy service |
 | `elysium-server.service` | `/etc/systemd/system/elysium-server.service` | systemd, at boot |
@@ -61,12 +63,45 @@ It serves three things:
 - `elysiumrs.com`, which Cloudflare proxies. The site is the Next.js app on
   port 3000 and the installers are the files under `/srv/elysium/downloads`,
   which are replaced in place whenever a build is published, so they are sent
-  with `Cache-Control: no-store` as well.
+  with `Cache-Control: no-store` as well. The download folder has an index of
+  its own, described below.
 - `snailbyte.co.uk`, the old domain, which redirects to the new site.
 
 Because the installers are replaced in place, a cached copy at the edge would
 hand out the previous build, which is how the origin ends up sending
 `Cache-Control: no-store` for them.
+
+## The download index
+
+The download folder has an index of its own, at `/downloads/`. It lists every
+file that is actually in the folder with its platform, its size and its
+SHA-256, so it cannot miss a published build and cannot name one that was
+never published. The index is generated rather than written by hand:
+
+```bash
+sudo install -m 644 tools/elysium/downloads-index.html \
+  /usr/local/share/elysium/downloads-index.html
+sudo install -m 755 tools/elysium/elysium-render-downloads-index.sh \
+  /usr/local/bin/elysium-render-downloads-index.sh
+```
+
+`elysium-render-downloads-index.sh` reads the download folder, writes
+`index.html` from the template and writes `SHA256SUMS` beside it, which holds
+the SHA-256 of every file and can be checked with `sha256sum -c`. It only
+writes a file when its content has changed, so it is cheap enough to run after
+every publish and on a timer:
+
+```bash
+/usr/local/bin/elysium-render-downloads-index.sh
+```
+
+A file that is in the folder but is not one of the known builds still appears
+in the index, with its platform left as "Other", so a new build shows up
+before anyone has labelled it.
+
+The folder used to hold a hand written `README.txt`. The index replaced it,
+and the copy in the website's `public/downloads` went with it, because Caddy
+answers `/downloads/` before the site does.
 
 ## The host config
 

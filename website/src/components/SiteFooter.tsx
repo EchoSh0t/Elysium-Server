@@ -16,11 +16,17 @@ export function SiteFooter() {
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-x-10 gap-y-2 text-sm sm:grid-cols-3">
-            {[...NAV, ...FOOTER_LINKS].map((item) => (
-              <Link key={item.href} href={item.href} className="text-mist-dim hover:text-star-300">
-                {item.label}
-              </Link>
-            ))}
+            {[...NAV, ...FOOTER_LINKS].map((item) =>
+              "plain" in item ? (
+                <a key={item.href} href={item.href} className="text-mist-dim hover:text-star-300">
+                  {item.label}
+                </a>
+              ) : (
+                <Link key={item.href} href={item.href} className="text-mist-dim hover:text-star-300">
+                  {item.label}
+                </Link>
+              )
+            )}
           </nav>
         </div>
       </div>

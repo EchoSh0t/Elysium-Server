@@ -41,6 +41,11 @@ elysiumrs.com {
 	# out the previous build.
 	header /downloads/* Cache-Control "no-store"
 
+	# The download folder has an index of its own, but the path without the
+	# trailing slash misses the handler below, so it is sent to the directory
+	# form that the file server answers.
+	redir /downloads /downloads/ 308
+
 	handle /downloads/* {
 		root * /srv/elysium
 		file_server

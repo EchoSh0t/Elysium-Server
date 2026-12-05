@@ -19,6 +19,10 @@ export const FOOTER_LINKS = [
   { href: "/compare", label: "Compare players" },
   { href: "/changelog", label: "Changelog" },
   { href: "/status", label: "Server status" },
+  // /downloads is served by the file host rather than by this app, so it needs
+  // a plain anchor: a client side route would ask this app for a page it does
+  // not have.
+  { href: "/downloads", label: "Downloads", plain: true },
   { href: "/account", label: "My account" },
   { href: "/account/report", label: "Report a player" },
   { href: "/register", label: "Register" },
