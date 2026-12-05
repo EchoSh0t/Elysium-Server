@@ -1,11 +1,11 @@
 # Elysium host scripts
 
 Scripts and configuration that run on the Elysium host (`82.38.2.90`), the Debian
-box that serves the game and the site. Each script is installed at the path
+box that serves the game and the site. Each file is installed at the path
 listed below, so the host can be rebuilt from this repository rather than from
 memory.
 
-| Script | Installed at | Run by |
+| File | Installed at | Run by |
 |---|---|---|
 | `deploy-elysium.sh` | `/home/deploy/bin/deploy-elysium.sh` | the deploy user, `~/bin/deploy-elysium.sh <release-tag>` |
 | `render-game-yml.sh` | ships in the release bundle | the deploy script |
@@ -13,6 +13,34 @@ memory.
 | `elysium-backup.sh` | `/usr/local/bin/elysium-backup.sh` | `/etc/cron.d/elysium-backup`, daily |
 | `../scripts/check_login_stage.sh` | `/usr/local/bin/elysium-check-login-stage.sh` | the health check |
 | `Caddyfile` | `/etc/caddy/Caddyfile` | the Caddy service |
+| `elysium-server.service` | `/etc/systemd/system/elysium-server.service` | systemd, at boot |
+| `elysium-web.service` | `/etc/systemd/system/elysium-web.service` | systemd, at boot |
+
+## The services
+
+The host runs two systemd services. Their unit files carry no secrets, so they
+are committed and installed with:
+
+```bash
+sudo install -m 644 tools/elysium/elysium-server.service \
+  /etc/systemd/system/elysium-server.service
+sudo install -m 644 tools/elysium/elysium-web.service \
+  /etc/systemd/system/elysium-web.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now elysium-server elysium-web
+```
+
+`elysium-server` runs the game server from `/opt/elysium/server.jar` and
+requires PostgreSQL, so it starts and stops with the database. `elysium-web`
+runs the Next.js site on `127.0.0.1:3000`, which Caddy fronts.
+
+`elysium-web` reads its environment from `/opt/elysium/website/.env.local` and
+the unit names that file directly, so systemd refuses to start the unit until
+the file is there. A rebuild therefore has to put the site's environment file
+in place before it enables the service.
+
+The deploy script stops and starts `elysium-server`, but it does not install
+the unit, so a host that has never run it needs the two installs above once.
 
 ## The web server
 
@@ -89,8 +117,7 @@ run it before can still be deployed to.
 ## Not in this repository
 
 The rest of the host state is still only on the box, so a rebuild does not
-reproduce it yet: the systemd units (`elysium-server`, `elysium-web`),
-`/etc/elysium/db.env`, the site's `.env.local` in
+reproduce it yet: `/etc/elysium/db.env`, the site's `.env.local` in
 `/opt/elysium/website`, and the RSA key pair in `/opt/elysium/.data`. The
 private key never leaves the host, and the public half is read from it at
 deploy time.

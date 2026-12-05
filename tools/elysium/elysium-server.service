@@ -1,0 +1,18 @@
+[Unit]
+Description=Elysium game server
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/elysium
+ExecStart=/usr/bin/java -Xms512m -Xmx3g -jar /opt/elysium/server.jar
+Restart=always
+RestartSec=10
+TimeoutStopSec=60
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

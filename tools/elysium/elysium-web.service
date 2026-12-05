@@ -1,0 +1,19 @@
+[Unit]
+Description=Elysium website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/elysium/website
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/elysium/website/.env.local
+ExecStart=/usr/bin/node ./node_modules/next/dist/bin/next start --port 3000 --hostname 127.0.0.1
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target
