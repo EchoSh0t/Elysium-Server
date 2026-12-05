@@ -19,8 +19,11 @@ REMOTE_DIR=/opt/elysium
 TAG="${1:?usage: deploy-elysium.sh <release-tag>}"
 WORK="$(mktemp -d)"
 cd "$WORK"
-gh release download "$TAG" --repo EchoSh0t/Elysium-Server \
-  --pattern openrune-server-release.zip --dir .
+# The release is public, so it is fetched over plain HTTPS rather than
+# through the GitHub CLI. That keeps the host free of a GitHub credential
+# and of the CLI, and a release that is gone fails the fetch.
+BUNDLE_URL="https://github.com/EchoSh0t/Elysium-Server/releases/download/$TAG/openrune-server-release.zip"
+curl -fSL --retry 3 --retry-delay 5 -o openrune-server-release.zip "$BUNDLE_URL"
 unzip -q openrune-server-release.zip -d deploy
 for path in server.jar game.host.yml tools/elysium/render-game-yml.sh \
 	tools/scripts/check_login_stage.sh .data/cache .data/gamevals .data/gamevals-binary; do

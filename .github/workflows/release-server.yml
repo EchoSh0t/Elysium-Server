@@ -108,10 +108,23 @@ jobs:
 
             ## Contents
             - `server.jar` - runnable server (`java -jar server.jar`)
-            - `game.yml` - server configuration
+            - `game.yml` - development config
+            - `game.host.yml` - the committed host default
+            - `tools/elysium/render-game-yml.sh` - renders the host config from that default
+            - `tools/scripts/check_login_stage.sh` - the login stage guard
             - `.data/` - compiled cache and gamevals (raw-cache sources, RSA keys and the embedded database directory omitted)
 
-            Extract the zip, then run from that directory:
+            ## Deploying to the host
+
+            ```bash
+            ~/bin/deploy-elysium.sh ${{ steps.meta.outputs.tag }}
+            ```
+
+            The deploy script fetches this bundle, refuses it if it carries an RSA key, replaces the jar and
+            the cached data, renders the host's `game.yml` from `game.host.yml` and keeps the previous
+            config as `game.yml.bak`.
+
+            Extract the zip to run a server of your own:
             ```bash
             java -jar server.jar
             ```
