@@ -371,7 +371,7 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `other/windmill/pack` | 1 | 6 | 0 | 0 | 2026-09-23 |
 | `quest` | 130 | 34,436 | 19 | 5 | 2026-12-01 |
 | `quest/pack` | 6 | 535 | 0 | 0 | 2026-12-01 |
-| `raids/toa` | 159 | 22,808 | 3 | 1 | 2026-11-10 |
+| `raids/toa` | 160 | 22,904 | 3 | 1 | 2026-12-02 |
 | `raids/toa/pack` | 8 | 1,629 | 0 | 0 | 2026-11-08 |
 | `skills/cooking` | 13 | 1,448 | 0 | 0 | 2026-12-01 |
 | `skills/cooking/pack` | 1 | 6 | 0 | 0 | 2026-11-05 |
