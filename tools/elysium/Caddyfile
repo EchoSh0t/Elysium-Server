@@ -1,0 +1,66 @@
+# The game host is DNS-only, so Cloudflare never sees the game traffic and the
+# client's raw TCP connection to port 43594 reaches the box directly.
+play.elysiumrs.com {
+	encode gzip
+
+	# The launcher reads the RSA modulus from here, so it must never be cached.
+	header /jav_config.ws Cache-Control "no-store"
+	header /worldslist.ws Cache-Control "no-store"
+
+	handle /jav_config.ws {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /worldslist.ws {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /worlds.js {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	respond "Elysium" 200
+}
+
+# The site is proxied through Cloudflare, so the origin only ever sees Cloudflare.
+elysiumrs.com {
+	encode gzip
+
+	header /jav_config.ws Cache-Control "no-store"
+	header /worldslist.ws Cache-Control "no-store"
+
+	handle /jav_config.ws {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /worldslist.ws {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /worlds.js {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# The installers are replaced in place, so a cached copy would keep handing
+	# out the previous build.
+	header /downloads/* Cache-Control "no-store"
+
+	handle /downloads/* {
+		root * /srv/elysium
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+
+www.elysiumrs.com {
+	redir https://elysiumrs.com{uri} permanent
+}
+
+# The old domain still points at this box, so it redirects to the new site
+# instead of serving a dead page.
+snailbyte.co.uk {
+	redir https://elysiumrs.com{uri} permanent
+}
+
+www.snailbyte.co.uk {
+	redir https://elysiumrs.com{uri} permanent
+}

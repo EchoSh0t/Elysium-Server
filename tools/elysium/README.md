@@ -12,6 +12,33 @@ memory.
 | `elysium-healthcheck.sh` | `/usr/local/bin/elysium-healthcheck.sh` | `/etc/cron.d/elysium-healthcheck`, every five minutes |
 | `elysium-backup.sh` | `/usr/local/bin/elysium-backup.sh` | `/etc/cron.d/elysium-backup`, daily |
 | `../scripts/check_login_stage.sh` | `/usr/local/bin/elysium-check-login-stage.sh` | the health check |
+| `Caddyfile` | `/etc/caddy/Caddyfile` | the Caddy service |
+
+## The web server
+
+`Caddyfile` holds the whole of the host's web configuration. It carries no
+secrets, so it is committed, and it is installed with:
+
+```bash
+sudo install -m 644 tools/elysium/Caddyfile /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+It serves three things:
+
+- `play.elysiumrs.com`, which Cloudflare never sees. The game client connects
+  to it over raw TCP on port 43594, and the launcher reads the server's RSA
+  modulus from `jav_config.ws`, so those two files are sent with
+  `Cache-Control: no-store` and must never be cached.
+- `elysiumrs.com`, which Cloudflare proxies. The site is the Next.js app on
+  port 3000 and the installers are the files under `/srv/elysium/downloads`,
+  which are replaced in place whenever a build is published, so they are sent
+  with `Cache-Control: no-store` as well.
+- `snailbyte.co.uk`, the old domain, which redirects to the new site.
+
+Because the installers are replaced in place, a cached copy at the edge would
+hand out the previous build, which is how the origin ends up sending
+`Cache-Control: no-store` for them.
 
 ## The host config
 
@@ -62,8 +89,8 @@ run it before can still be deployed to.
 ## Not in this repository
 
 The rest of the host state is still only on the box, so a rebuild does not
-reproduce it yet: the systemd units (`elysium-server`, `elysium-web`), the
-Caddyfile in `/etc/caddy`, `/etc/elysium/db.env`, the site's `.env.local` in
+reproduce it yet: the systemd units (`elysium-server`, `elysium-web`),
+`/etc/elysium/db.env`, the site's `.env.local` in
 `/opt/elysium/website`, and the RSA key pair in `/opt/elysium/.data`. The
 private key never leaves the host, and the public half is read from it at
 deploy time.
